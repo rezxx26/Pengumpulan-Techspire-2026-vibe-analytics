@@ -1,0 +1,7 @@
+output/
+dashboard/*
+!dashboard/contoh-owner.html
+__pycache__/
+*.pyc
+*-mandiri.html
+.DS_Store

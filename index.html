@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rapat Rencana 2027 — Kopi Kawi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <style>
+    :root { color-scheme: light; }
+    body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .chart-wrap { position: relative; height: 20rem; }
+    @media (max-width: 640px) { .chart-wrap { height: 17rem; } }
+  </style>
+</head>
+<body class="min-h-screen bg-[#f5efe6] text-[#30231c] antialiased">
+  <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+    <header class="mb-8 flex flex-col gap-6 border-b border-[#dfd2c2] pb-7 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <p class="mb-2 text-xs font-bold uppercase tracking-[0.22em] text-[#956b4d]">Kopi Kawi · Rapat Rencana 2027</p>
+        <h1 class="text-3xl font-semibold tracking-tight text-[#39271d] sm:text-4xl">Ringkasan Kinerja</h1>
+        <p class="mt-2 text-sm text-[#806d5d]">Laba, margin, dan produktivitas cabang · Jan–Nov 2026</p>
+      </div>
+      <label class="flex w-full flex-col gap-2 text-xs font-semibold uppercase tracking-wider text-[#806d5d] sm:w-56">
+        Tipe Lokasi
+        <select id="location-filter" class="rounded-xl border border-[#d8c6b3] bg-[#fffaf4] px-4 py-3 text-sm font-medium normal-case tracking-normal text-[#39271d] shadow-sm outline-none transition focus:border-[#9b6845] focus:ring-2 focus:ring-[#9b6845]/20">
+          <option value="Semua">Semua</option>
+          <option value="Kampus">Kampus</option>
+          <option value="Wisata">Wisata</option>
+          <option value="Perumahan">Perumahan</option>
+        </select>
+      </label>
+    </header>
+
+    <main class="space-y-6">
+      <section aria-label="KPI utama" class="grid gap-4 md:grid-cols-3">
+        <article class="rounded-2xl border border-[#e4d7c8] bg-[#fffaf4] p-5 shadow-[0_8px_24px_rgba(74,49,32,0.05)] sm:p-6">
+          <p class="text-sm font-medium text-[#806d5d]">Total Laba Kotor</p>
+          <p id="kpi-profit" class="mt-3 text-3xl font-semibold tracking-tight text-[#543623]">—</p>
+          <p class="mt-2 text-xs text-[#9a8573]">Pendapatan dikurangi HPP</p>
+        </article>
+        <article class="rounded-2xl border border-[#e4d7c8] bg-[#fffaf4] p-5 shadow-[0_8px_24px_rgba(74,49,32,0.05)] sm:p-6">
+          <p class="text-sm font-medium text-[#806d5d]">Margin Kotor</p>
+          <p id="kpi-margin" class="mt-3 text-3xl font-semibold tracking-tight text-[#543623]">—</p>
+          <p class="mt-2 text-xs text-[#9a8573]">Laba kotor ÷ pendapatan</p>
+        </article>
+        <article class="rounded-2xl border border-[#e4d7c8] bg-[#fffaf4] p-5 shadow-[0_8px_24px_rgba(74,49,32,0.05)] sm:p-6">
+          <p class="text-sm font-medium text-[#806d5d]">Rata-rata Laba Kotor / Bulan Aktif</p>
+          <p id="kpi-monthly" class="mt-3 text-3xl font-semibold tracking-tight text-[#543623]">—</p>
+          <p class="mt-2 text-xs text-[#9a8573]">Total laba ÷ jumlah bulan aktif seluruh cabang</p>
+        </article>
+      </section>
+
+      <section aria-label="Grafik kinerja" class="grid gap-6 xl:grid-cols-2">
+        <article class="rounded-2xl border border-[#e4d7c8] bg-[#fffaf4] p-5 shadow-[0_8px_24px_rgba(74,49,32,0.05)] sm:p-6">
+          <div class="mb-5">
+            <h2 class="font-semibold text-[#39271d]">Tren Laba Kotor &amp; Margin Kotor</h2>
+            <p class="mt-1 text-xs text-[#9a8573]">Laba kotor per bulan (batang) dan margin kotor (garis)</p>
+          </div>
+          <div class="chart-wrap"><canvas id="monthly-chart" aria-label="Grafik laba kotor dan margin bulanan"></canvas></div>
+        </article>
+        <article class="rounded-2xl border border-[#e4d7c8] bg-[#fffaf4] p-5 shadow-[0_8px_24px_rgba(74,49,32,0.05)] sm:p-6">
+          <div class="mb-5">
+            <h2 class="font-semibold text-[#39271d]">Laba Kotor per Bulan Aktif</h2>
+            <p class="mt-1 text-xs text-[#9a8573]">Perbandingan ternormalisasi antar cabang</p>
+          </div>
+          <div class="chart-wrap"><canvas id="branch-chart" aria-label="Grafik laba kotor per bulan aktif untuk lima cabang"></canvas></div>
+        </article>
+      </section>
+
+      <section aria-labelledby="branch-summary-title" class="overflow-hidden rounded-2xl border border-[#e4d7c8] bg-[#fffaf4] shadow-[0_8px_24px_rgba(74,49,32,0.05)]">
+        <div class="border-b border-[#eadfd3] px-5 py-5 sm:px-6">
+          <h2 id="branch-summary-title" class="font-semibold text-[#39271d]">Ringkasan Performa Cabang</h2>
+          <p class="mt-1 text-xs text-[#9a8573]">AOV memakai transaksi unik; metrik bulanan dinormalisasi dengan bulan aktif cabang.</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[1050px] border-collapse text-sm">
+            <thead class="bg-[#f8f1e8] text-xs uppercase tracking-wide text-[#806d5d]">
+              <tr>
+                <th class="px-4 py-3 text-left font-semibold">Cabang</th>
+                <th class="px-4 py-3 text-left font-semibold">Tipe Lokasi</th>
+                <th class="px-4 py-3 text-right font-semibold">Bulan Aktif</th>
+                <th class="px-4 py-3 text-right font-semibold">Total Pendapatan</th>
+                <th class="px-4 py-3 text-right font-semibold">Laba Kotor</th>
+                <th class="px-4 py-3 text-right font-semibold">Margin %</th>
+                <th class="px-4 py-3 text-right font-semibold">Pendapatan / Bulan Aktif</th>
+                <th class="px-4 py-3 text-right font-semibold">Laba Kotor / Bulan Aktif</th>
+                <th class="px-4 py-3 text-right font-semibold">AOV</th>
+              </tr>
+            </thead>
+            <tbody id="branch-table" class="divide-y divide-[#eee4d9] text-[#4c392d]"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer class="mt-7 border-t border-[#dfd2c2] pt-5 text-xs leading-relaxed text-[#8b7969]">
+      Dataset sampel Jan–Nov 2026 (2.295 transaksi unik) · Araya baru beroperasi 6 bulan aktif.
+    </footer>
+  </div>
+
+  <script id="dashboard-data" type="application/json">{"branches":[{"name":"Araya","type":"Perumahan","activeMonths":6,"revenue":10956000,"profit":7240500,"margin":0.6608707557502739,"transactions":254,"aov":43133.85826771653,"revenuePerActiveMonth":1826000.0,"profitPerActiveMonth":1206750.0},{"name":"Dinoyo","type":"Kampus","activeMonths":11,"revenue":29558000,"profit":19564500,"margin":0.6619020231409433,"transactions":677,"aov":43660.2658788774,"revenuePerActiveMonth":2687090.909090909,"profitPerActiveMonth":1778590.9090909092},{"name":"Kayutangan","type":"Wisata","activeMonths":11,"revenue":21309000,"profit":14224500,"margin":0.6675348444319301,"transactions":467,"aov":45629.550321199145,"revenuePerActiveMonth":1937181.8181818181,"profitPerActiveMonth":1293136.3636363635},{"name":"Sawojajar","type":"Perumahan","activeMonths":11,"revenue":14098000,"profit":9347500,"margin":0.663037310256774,"transactions":329,"aov":42851.063829787236,"revenuePerActiveMonth":1281636.3636363635,"profitPerActiveMonth":849772.7272727273},{"name":"Soekarno Hatta","type":"Kampus","activeMonths":11,"revenue":24904000,"profit":16494000,"margin":0.6623032444587215,"transactions":568,"aov":43845.07042253521,"revenuePerActiveMonth":2264000.0,"profitPerActiveMonth":1499454.5454545454}],"months":[{"month":"2026-01","label":"Jan 26","byType":{"Semua":{"revenue":8554000,"profit":5703500,"margin":0.666764086976853,"transactions":200},"Kampus":{"revenue":4839000,"profit":3223500,"margin":0.6661500309981401,"transactions":113},"Wisata":{"revenue":2244000,"profit":1516500,"margin":0.6758021390374331,"transactions":52},"Perumahan":{"revenue":1471000,"profit":963500,"margin":0.6549966009517335,"transactions":35}}},{"month":"2026-02","label":"Feb 26","byType":{"Semua":{"revenue":5221000,"profit":3492000,"margin":0.6688373874736641,"transactions":133},"Kampus":{"revenue":3343000,"profit":2235000,"margin":0.6685611725994616,"transactions":84},"Wisata":{"revenue":1171000,"profit":783000,"margin":0.6686592655849701,"transactions":30},"Perumahan":{"revenue":707000,"profit":474000,"margin":0.6704384724186704,"transactions":19}}},{"month":"2026-03","label":"Mar 26","byType":{"Semua":{"revenue":6941000,"profit":4609000,"margin":0.6640253565768621,"transactions":159},"Kampus":{"revenue":4510000,"profit":2986000,"margin":0.6620842572062084,"transactions":105},"Wisata":{"revenue":1226000,"profit":824000,"margin":0.6721044045676998,"transactions":22},"Perumahan":{"revenue":1205000,"profit":799000,"margin":0.6630705394190871,"transactions":32}}},{"month":"2026-04","label":"Apr 26","byType":{"Semua":{"revenue":7897000,"profit":5239000,"margin":0.6634164872736482,"transactions":179},"Kampus":{"revenue":4686000,"profit":3098000,"margin":0.6611182244985062,"transactions":111},"Wisata":{"revenue":1813000,"profit":1213000,"margin":0.6690568119139547,"transactions":38},"Perumahan":{"revenue":1398000,"profit":928000,"margin":0.6638054363376252,"transactions":30}}},{"month":"2026-05","label":"Mei 26","byType":{"Semua":{"revenue":8629000,"profit":5727500,"margin":0.6637501448603547,"transactions":193},"Kampus":{"revenue":5408000,"profit":3600000,"margin":0.665680473372781,"transactions":122},"Wisata":{"revenue":2018000,"profit":1338000,"margin":0.6630327056491576,"transactions":46},"Perumahan":{"revenue":1203000,"profit":789500,"margin":0.6562759767248545,"transactions":25}}},{"month":"2026-06","label":"Jun 26","byType":{"Semua":{"revenue":9718000,"profit":6450000,"margin":0.6637168141592921,"transactions":217},"Kampus":{"revenue":4193000,"profit":2780500,"margin":0.6631290245647508,"transactions":96},"Wisata":{"revenue":2371000,"profit":1577000,"margin":0.6651202024462253,"transactions":49},"Perumahan":{"revenue":3154000,"profit":2092500,"margin":0.663443246670894,"transactions":72}}},{"month":"2026-07","label":"Jul 26","byType":{"Semua":{"revenue":9630000,"profit":6407500,"margin":0.6653686396677051,"transactions":204},"Kampus":{"revenue":3383000,"profit":2249500,"margin":0.6649423588530889,"transactions":75},"Wisata":{"revenue":3206000,"profit":2147000,"margin":0.6696818465377418,"transactions":62},"Perumahan":{"revenue":3041000,"profit":2011000,"margin":0.6612956264386715,"transactions":67}}},{"month":"2026-08","label":"Agu 26","byType":{"Semua":{"revenue":10313000,"profit":6815500,"margin":0.6608649277610783,"transactions":235},"Kampus":{"revenue":4853000,"profit":3198500,"margin":0.6590768596744282,"transactions":111},"Wisata":{"revenue":1729000,"profit":1157000,"margin":0.6691729323308271,"transactions":39},"Perumahan":{"revenue":3731000,"profit":2460000,"margin":0.6593406593406593,"transactions":85}}},{"month":"2026-09","label":"Sep 26","byType":{"Semua":{"revenue":12505000,"profit":8259500,"margin":0.6604958016793283,"transactions":270},"Kampus":{"revenue":7454000,"profit":4916000,"margin":0.6595116715857258,"transactions":156},"Wisata":{"revenue":2082000,"profit":1384000,"margin":0.664745437079731,"transactions":44},"Perumahan":{"revenue":2969000,"profit":1959500,"margin":0.6599865274503199,"transactions":70}}},{"month":"2026-10","label":"Okt 26","byType":{"Semua":{"revenue":10716000,"profit":7085000,"margin":0.6611608809257186,"transactions":263},"Kampus":{"revenue":6487000,"profit":4273500,"margin":0.6587790966548481,"transactions":151},"Wisata":{"revenue":1560000,"profit":1030500,"margin":0.6605769230769231,"transactions":42},"Perumahan":{"revenue":2669000,"profit":1781000,"margin":0.667291120269764,"transactions":70}}},{"month":"2026-11","label":"Nov 26","byType":{"Semua":{"revenue":10701000,"profit":7082500,"margin":0.6618540323334268,"transactions":242},"Kampus":{"revenue":5306000,"profit":3498000,"margin":0.6592536750848097,"transactions":121},"Wisata":{"revenue":1889000,"profit":1254500,"margin":0.6641079936474324,"transactions":43},"Perumahan":{"revenue":3506000,"profit":2330000,"margin":0.6645750142612664,"transactions":78}}}]}</script>
+  <script>
+    const DASHBOARD_DATA = JSON.parse(document.getElementById("dashboard-data").textContent);
+    const money = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 2 });
+    const integer = new Intl.NumberFormat("id-ID");
+    const currency = (value) => `Rp ${money.format(value)}`;
+    const percent = (value) => `${new Intl.NumberFormat("id-ID", { maximumFractionDigits: 2 }).format(value * 100)}%`;
+    const typeColors = { Kampus: "#98633f", Wisata: "#c28b56", Perumahan: "#6f8064" };
+    let monthlyChart;
+    let branchChart;
+
+    function filteredBranches(type) {
+      return DASHBOARD_DATA.branches.filter((branch) => type === "Semua" || branch.type === type);
+    }
+
+    function render() {
+      const selectedType = document.getElementById("location-filter").value;
+      const branches = filteredBranches(selectedType);
+      const totalProfit = branches.reduce((sum, branch) => sum + branch.profit, 0);
+      const totalRevenue = branches.reduce((sum, branch) => sum + branch.revenue, 0);
+      const activeMonths = branches.reduce((sum, branch) => sum + branch.activeMonths, 0);
+
+      document.getElementById("kpi-profit").textContent = currency(totalProfit);
+      document.getElementById("kpi-margin").textContent = percent(totalRevenue ? totalProfit / totalRevenue : 0);
+      document.getElementById("kpi-monthly").textContent = currency(activeMonths ? totalProfit / activeMonths : 0);
+
+      const monthly = DASHBOARD_DATA.months.map((month) => {
+        const stats = month.byType[selectedType] || { revenue: 0, profit: 0 };
+        return { ...month, ...stats, margin: stats.revenue ? stats.profit / stats.revenue : 0 };
+      });
+      if (monthlyChart) monthlyChart.destroy();
+      monthlyChart = new Chart(document.getElementById("monthly-chart"), {
+        data: {
+          labels: monthly.map((month) => month.label),
+          datasets: [
+            {
+              type: "bar",
+              label: "Laba Kotor",
+              data: monthly.map((month) => month.profit),
+              backgroundColor: "#a66b42",
+              borderRadius: 5,
+              maxBarThickness: 30,
+              yAxisID: "profit",
+              order: 2
+            },
+            {
+              type: "line",
+              label: "Margin Kotor",
+              data: monthly.map((month) => month.margin * 100),
+              borderColor: "#586c50",
+              backgroundColor: "#586c50",
+              pointBackgroundColor: "#fffaf4",
+              pointBorderWidth: 2,
+              pointRadius: 3,
+              borderWidth: 2.5,
+              tension: 0.32,
+              yAxisID: "margin",
+              order: 1
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: { position: "bottom", labels: { usePointStyle: true, boxWidth: 8, color: "#725e4e", padding: 18 } },
+            tooltip: {
+              callbacks: {
+                label: (context) => context.dataset.yAxisID === "margin"
+                  ? ` Margin Kotor: ${new Intl.NumberFormat("id-ID", { maximumFractionDigits: 2 }).format(context.raw)}%`
+                  : ` Laba Kotor: ${currency(context.raw)}`
+              }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: "#8b7969" } },
+            profit: {
+              type: "linear", position: "left", beginAtZero: true,
+              grid: { color: "#efe6dc" }, ticks: { color: "#8b7969", callback: (v) => `Rp ${(v / 1e6).toLocaleString("id-ID")} jt` }
+            },
+            margin: {
+              type: "linear", position: "right", beginAtZero: false,
+              grid: { drawOnChartArea: false }, ticks: { color: "#586c50", callback: (v) => `${v}%` }
+            }
+          }
+        }
+      });
+
+      const sortedBranches = [...branches].sort((a, b) => b.profitPerActiveMonth - a.profitPerActiveMonth);
+      if (branchChart) branchChart.destroy();
+      branchChart = new Chart(document.getElementById("branch-chart"), {
+        type: "bar",
+        data: {
+          labels: sortedBranches.map((branch) => `${branch.name} · ${branch.activeMonths} bln aktif`),
+          datasets: [{
+            data: sortedBranches.map((branch) => branch.profitPerActiveMonth),
+            backgroundColor: sortedBranches.map((branch) => typeColors[branch.type]),
+            borderRadius: 5,
+            barThickness: 24
+          }]
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: (context) => ` ${currency(context.raw)} / bulan aktif` } }
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              grid: { color: "#efe6dc" },
+              ticks: { color: "#8b7969", callback: (v) => `Rp ${(v / 1e6).toLocaleString("id-ID")} jt` }
+            },
+            y: { grid: { display: false }, ticks: { color: "#725e4e" } }
+          }
+        }
+      });
+
+      document.getElementById("branch-table").innerHTML = branches.map((branch) => `
+        <tr class="transition hover:bg-[#fbf5ed]">
+          <td class="whitespace-nowrap px-4 py-3.5 text-left font-semibold text-[#39271d]">${branch.name}</td>
+          <td class="whitespace-nowrap px-4 py-3.5 text-left">${branch.type}</td>
+          <td class="px-4 py-3.5 text-right">${integer.format(branch.activeMonths)}</td>
+          <td class="whitespace-nowrap px-4 py-3.5 text-right">${currency(branch.revenue)}</td>
+          <td class="whitespace-nowrap px-4 py-3.5 text-right font-medium">${currency(branch.profit)}</td>
+          <td class="px-4 py-3.5 text-right">${percent(branch.margin)}</td>
+          <td class="whitespace-nowrap px-4 py-3.5 text-right">${currency(branch.revenuePerActiveMonth)}</td>
+          <td class="whitespace-nowrap px-4 py-3.5 text-right">${currency(branch.profitPerActiveMonth)}</td>
+          <td class="whitespace-nowrap px-4 py-3.5 text-right">${currency(branch.aov)}</td>
+        </tr>`).join("");
+    }
+
+    document.getElementById("location-filter").addEventListener("change", render);
+    render();
+  </script>
+</body>
+</html>
