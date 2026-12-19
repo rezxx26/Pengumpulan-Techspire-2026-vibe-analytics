@@ -1,79 +1,111 @@
-# Vibe Analytics: Dari Data Mentah ke Keputusan dengan AI Agent
+# Dashboard Rapat Rencana 2027 — Kopi Kawi
 
-Materi workshop **BNCC TechSpire 2026** (19 Des 2026) · Jonathan Evan — BlockDev Leads Surabaya
+## 1. Persona yang Dipilih
+**Owner** — Berfokus pada evaluasi profitabilitas cabang, stabilitas margin kotor, dan penentuan prioritas alokasi anggaran/evaluasi cabang untuk tahun 2027.
 
-> **Chatbot menjawab, agent mengerjakan — tapi kamu tetap yang bertanggung jawab atas hasilnya.**
+## 2. Keputusan (What → So What → Now What)
 
-Kamu akan memakai AI agent untuk mengolah data penjualan **Kopi Kawi** (jaringan kedai kopi fiktif di Malang, Jan–Nov 2026): membersihkan data, menghitung KPI, membuat dashboard, lalu menceritakan insight-nya.
+### What (Apa yang Terlihat di Data)
+- Sepanjang **Jan–Nov 2026** (2.295 transaksi unik), Kopi Kawi mencatat total pendapatan **Rp 100.825.000** dan total laba kotor **Rp 66.871.000** dengan margin kotor sangat stabil di **66,3%** (rentang antar cabang hanya 66,1%–66,8%).
+- Secara bulanan, puncak performa terjadi di **September 2026** (pendapatan Rp 12.505.000; 270 transaksi) dan terendah di **Februari 2026** (Rp 5.221.000; 133 transaksi).
+- Setelah dinormalisasi **per bulan aktif** agar adil terhadap cabang baru **Araya** (buka 6 Jun 2026 / 6 bulan aktif):
+  - **Dinoyo** memimpin dengan pendapatan **Rp 2.687.091/bulan aktif** (laba kotor **[Rp X/bulan aktif]**).
+  - **Araya** mencatat **Rp 1.826.000/bulan aktif** (laba kotor **[Rp Y/bulan aktif]**)—**42,5% lebih tinggi** dibandingkan sesama cabang tipe Perumahan, **Sawojajar**, yang berada di posisi terbawah dengan **Rp 1.281.636/bulan aktif** (laba kotor **[Rp Z/bulan aktif]**) dan AOV terendah (**Rp 42.851**).
 
-## Mulai
+### So What (Artinya bagi Bisnis)
+- Margin kotor yang seragam di kisaran ~66% menunjukkan kontrol HPP (biaya bahan baku) sudah efisien dan konsisten di seluruh cabang.
+- Rendahnya kontribusi **Sawojajar** bukan disebabkan oleh kebocoran margin, melainkan lemahnya volume transaksi bulanan dan nilai per struk (AOV).
+- Sebaliknya, laju penjualan bulanan **Araya** yang langsung menyalip Sawojajar dan mendekati Kayutangan (Rp 1.937.182/bulan aktif) menandakan potensi pasar perumahan di area Blimbing jauh lebih kuat.
 
-1. **Unduh repo ini**: tombol hijau **Code → Download ZIP**, lalu ekstrak.
-2. **Buka terminal di folder hasil ekstrak**
-   - Pastikan folder yang dibuka langsung berisi `README.md` dan folder `data`. Di Windows, hasil ekstrak sering berupa folder di dalam folder; masuk ke folder yang paling dalam.
-   - Windows: buka folder di File Explorer → klik kanan area kosong → **Open in Terminal**. Kalau tidak ada (Windows 10): **Shift + klik kanan → Open PowerShell window here**
-   - macOS: klik kanan folder di Finder → **Services → New Terminal at Folder**
-   - Linux: klik kanan di folder → **Open in Terminal**
-3. **Jalankan agent**: ketik `agy` lalu Enter. Prompt siap salin ada di [`prompts/kartu-prompt.md`](prompts/kartu-prompt.md).
+### Now What (Rencana Aksi 2027)
+1. **Prioritas Pertumbuhan (Q1–Q4 2027):** Alokasikan prioritas anggaran ekspansi operasional dan retensi pelanggan pada **Dinoyo** (tulang punggung profit) dan **Araya** (motor pertumbuhan baru).
+2. **Evaluasi Terukur di Sawojajar (Q1 2027 / Jan–Mar 2027):** Lakukan evaluasi khusus dan program *bundling* untuk mendorong transaksi serta AOV di cabang **Sawojajar** selama 3 bulan pertama 2027, dengan target memperkecil jarak performa per bulan aktif terhadap Araya sebelum menentukan alokasi investasi lanjutan pada rapat evaluasi Q2 2027.
 
-Hands-on tidak butuh Python atau Node.js — cukup agent dan browser.
+*(Catatan: Analisis didasarkan pada data sampel Jan–Nov 2026 dan hanya menghitung Laba Kotor tanpa biaya sewa/gaji; data Desember belum tersedia.)*
 
-## Pilih jalur
+## 3. Bukti Validasi `kpi-validator`
 
-| Jalur | Untuk siapa | Cara |
-|---|---|---|
-| **A. Antigravity CLI (`agy`)** — utama | Login Gmail pribadi, usia 18+ | Jalankan `agy` di folder repo. Skill terbaca otomatis dari `.agents/skills/` (cek: `/skills`) |
-| **B. Claude web (gratis)** — cadangan | Antigravity error / kuota habis | Unggah kedua ZIP di `skills-zip/` lewat menu **Plugins**, lalu unggah `checkpoints/clean_data.csv` di chat. Langkah lengkap: bagian *Jalur cadangan* di [`prompts/kartu-prompt.md`](prompts/kartu-prompt.md) |
-| **C. GitHub Copilot (VS Code, agent mode)** | Usia di bawah 18, atau sudah terbiasa VS Code | Buka folder repo di VS Code; Skill terbaca dari `.github/skills/` |
-| **D. Tanpa AI** | Semua jalur gagal | Buka `dashboard/contoh-owner.html` di text editor, ubah blok `CONFIG`, buka di browser |
+```text
+Cek KPI — checkpoints\clean_data.csv
 
-⚠️ **Kuota Antigravity gratis sangat terbatas (mingguan).** Simpan untuk Sesi 6. Cek sisa kuota: `agy usage`.
+Cakupan data (jawab HANYA dalam cakupan ini)
+- Periode: 2026-01-01 s.d. 2026-11-30 (11 bulan: 2026-01, 2026-02, 2026-03, 2026-04, 2026-05, 2026-06, 2026-07, 2026-08, 2026-09, 2026-10, 2026-11)
+- Cabang (5): Araya (data mulai 2026-06-06), Dinoyo (data mulai 2026-01-01), Kayutangan (data mulai 2026-01-01), Sawojajar (data mulai 2026-01-02), Soekarno Hatta (data mulai 2026-01-01)
+- Baris: 4154
 
-## Isi folder
+KPI resmi
+- Total pendapatan: Rp 100.825.000
+- Jumlah transaksi: 2.295
+- AOV: Rp 43.932
+- Item per transaksi: 2.12
+- Laba kotor: Rp 66.871.000
+- Margin kotor: 66.3%
+- Item terjual: 4.858
+- (Pola SALAH yang umum) AOV per baris/item = Rp 24.272 — klaim AOV mendekati angka ini berarti dihitung per item, bukan per transaksi.
 
-| Path | Isi |
-|---|---|
-| `data/` | Data **mentah & kotor**: `transaksi.csv`, `produk.csv`, `cabang.csv`, dan `kopi.db` (SQLite, isi sama) |
-| `checkpoints/clean_data.csv` | Data bersih hasil Sesi 4 (`clean_data.js` = versi yang dibaca dashboard) |
-| `checkpoints/metrics.md` | KPI resmi hasil Sesi 5 |
-| `.agents/skills/` | Skill **`kpi-validator`** (definisi KPI + sanity check) dan **`dashboard-builder`** (template dashboard) |
-| `.github/skills/`, `.claude/skills/` | Salinan identik Skill untuk Copilot dan Claude Code |
-| `skills-zip/` | Skill dalam bentuk ZIP untuk diunggah ke Claude web |
-| `dashboard/` | Tempat dashboard buatanmu (+ `contoh-owner.html`) |
-| `studi-kasus.pdf` | Studi kasus hands-on Sesi 6: Rapat Rencana 2027 Kopi Kawi |
-| `prompts/kartu-prompt.md` | Prompt siap salin per sesi |
-| `bonus/mcp-sqlite.md` | Bonus di rumah: agent bertanya langsung ke database lewat MCP |
-| `scripts/sync_skills.py` | Menyalin Skill ke semua folder agent (untuk pengelola) |
-| `vendor/` | Chart.js 4.4.7 (MIT) agar dashboard jalan offline |
+Per cabang
+| cabang | pendapatan | transaksi | AOV | margin |
+|---|---:|---:|---:|---:|
+| Dinoyo | Rp 29.558.000 | 677 | Rp 43.660 | 66.2% |
+| Soekarno Hatta | Rp 24.904.000 | 568 | Rp 43.845 | 66.2% |
+| Kayutangan | Rp 21.309.000 | 467 | Rp 45.630 | 66.8% |
+| Sawojajar | Rp 14.098.000 | 329 | Rp 42.851 | 66.3% |
+| Araya | Rp 10.956.000 | 254 | Rp 43.134 | 66.1% |
 
-## Kamus data
+Membandingkan cabang: pakai per bulan aktif (cabang baru tidak adil dibandingkan dari total)
+| cabang | data mulai | bulan aktif | pendapatan per bulan aktif |
+|---|---|---:|---:|
+| Dinoyo | 2026-01-01 | 11 | Rp 2.687.091 |
+| Soekarno Hatta | 2026-01-01 | 11 | Rp 2.264.000 |
+| Kayutangan | 2026-01-01 | 11 | Rp 1.937.182 |
+| Araya | 2026-06-06 | 6 | Rp 1.826.000 |
+| Sawojajar | 2026-01-02 | 11 | Rp 1.281.636 |
+- ⚠ Terendah dari total = Araya, tetapi terendah per bulan aktif = Sawojajar. Kesimpulan 'cabang terlemah' harus memakai per bulan aktif.
 
-**`transaksi.csv`** — 1 baris = 1 produk dalam 1 transaksi (1 transaksi bisa beberapa baris)
+Per bulan
+| bulan | pendapatan | transaksi | AOV | margin |
+|---|---:|---:|---:|---:|
+| 2026-01 | Rp 8.554.000 | 200 | Rp 42.770 | 66.7% |
+| 2026-02 | Rp 5.221.000 | 133 | Rp 39.256 | 66.9% |
+| 2026-03 | Rp 6.941.000 | 159 | Rp 43.654 | 66.4% |
+| 2026-04 | Rp 7.897.000 | 179 | Rp 44.117 | 66.3% |
+| 2026-05 | Rp 8.629.000 | 193 | Rp 44.710 | 66.4% |
+| 2026-06 | Rp 9.718.000 | 217 | Rp 44.783 | 66.4% |
+| 2026-07 | Rp 9.630.000 | 204 | Rp 47.206 | 66.5% |
+| 2026-08 | Rp 10.313.000 | 235 | Rp 43.885 | 66.1% |
+| 2026-09 | Rp 12.505.000 | 270 | Rp 46.315 | 66.0% |
+| 2026-10 | Rp 10.716.000 | 263 | Rp 40.745 | 66.1% |
+| 2026-11 | Rp 10.701.000 | 242 | Rp 44.219 | 66.2% |
 
-| Kolom | Isi |
-|---|---|
-| `id_transaksi` | ID struk, mis. `TRX000123` |
-| `tanggal` | ⚠️ format campur: `2026-03-15`, `15/03/2026` (hari/bulan), `15 Mar 2026` |
-| `jam` | `HH:MM` (ada yang kosong) |
-| `cabang` | nama cabang (bandingkan dengan `cabang.csv`) |
-| `id_produk` | relasi ke `produk.csv` |
-| `qty` | jumlah (ada yang kosong) |
-| `metode_bayar` | QRIS / Tunai / Debit / Aplikasi (ada yang kosong) |
-| `kanal` | Dine-in / Takeaway / GoFood / GrabFood |
+Sanity check
+- ✅ Total pendapatan = jumlah per cabang
+- ✅ Total pendapatan = jumlah per bulan
+- ✅ Tidak ada nilai negatif (qty, pendapatan, laba)
+- ✅ Tidak ada baris duplikat persis
+- ✅ pendapatan = qty × harga, laba = pendapatan − HPP
+- ✅ Nama cabang rapi (tanpa spasi/varian ganda)
+- ✅ Semua tanggal format YYYY-MM-DD
+- ✅ AOV ≥ rata-rata nilai per item (wajar)
 
-⚠️ Ini data mentah dari kasir (POS), **belum dibersihkan**. Periksa dulu sebelum menghitung.
+Diagnosis: angka jika data MENTAH dipakai tanpa dibersihkan
+- Pendapatan termasuk duplikat: Rp 107.887.000 (295 baris duplikat di data/transaksi.csv)
+- AOV per baris dari data mentah: Rp 24.103
+- Jumlah 'cabang' jika nama tidak dinormalisasi: 7
+- Pendapatan jika 27 baris qty kosong DIISI 1 (bukan dibuang): Rp 101.373.000, 2300 transaksi. Aturan resmi: dibuang.
 
-**`produk.csv`**: `id_produk, nama_produk, kategori (Kopi/Non-Kopi/Makanan), harga, hpp` (harga pokok per item)
-**`cabang.csv`**: `id_cabang, nama_cabang, area, tipe_lokasi (Kampus/Wisata/Perumahan), tanggal_buka, kapasitas_kursi`
+Ketidakpastian: 27 baris qty kosong (WAJIB dilaporkan bersama angka resmi)
+- Qty aslinya tidak tercatat, jadi tidak ada yang bisa tahu angka pastinya. Aturan resmi: dibuang (angka konservatif, hanya penjualan yang terverifikasi).
+- Rentang pendapatan: Rp 100.825.000 (dibuang, angka resmi) s.d. Rp 102.469.000 (jika semua qty kosong = 3, qty terbesar di data); selisih maks 1.6%.
+- Rentang transaksi: 2295 s.d. 2300.
+- ✅ Materialitas: urutan cabang per bulan aktif SAMA di kedua ujung rentang (Dinoyo > Soekarno Hatta > Kayutangan > Araya > Sawojajar). Keputusan antar-cabang tidak berubah.
+- Cara memastikan: rekonsiliasi ke sumber independen (laporan tutup kasir POS, mutasi QRIS/debit, laporan GrabFood/GoFood). kopi.db BUKAN sumber independen (isinya sama dengan CSV).
 
-## Keamanan data
-
-Data di repo ini **sintetis** (dibuat program, bukan data asli) — aman diunggah ke tool AI mana pun. Untuk data sungguhan: matikan setelan training di tool gratis, jangan unggah data pribadi/rahasia ke tool yang tidak disetujui kantor, dan cukup kirim skema + sampel atau biarkan agent menghitung secara lokal sehingga model hanya melihat agregat (UU PDP No. 27/2022).
-
-## Untuk pengelola repo
-
-Edit Skill hanya di `.agents/skills/`, lalu salin ke folder agent lain dan `skills-zip/`:
-
-```bash
-python3 scripts/sync_skills.py     # .agents/skills → .github/skills, .claude/skills, skills-zip/
+Validasi klaim
+| KPI | Klaim | Angka resmi | Status |
+|---|---:|---:|---|
+| Total pendapatan | Rp 100.825.000 | Rp 100.825.000 | ✅ cocok |
+| Jumlah transaksi | 2.295 | 2.295 | ✅ cocok |
+| Laba kotor | Rp 66.871.000 | Rp 66.871.000 | ✅ cocok |
+| Margin kotor | 66.3% | 66.3% | ✅ cocok |
+| Jumlah cabang | 5 | 5 | ✅ cocok |
 ```
